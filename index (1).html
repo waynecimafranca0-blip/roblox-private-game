@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roblox Experience Directory</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Oswald:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* --- CSS VARIABLES --- */
+        :root {
+            --bg-color: #0a0405;
+            --card-bg: #1a0a0c;
+            --card-border: #331115;
+            --primary-red: #ff4a5a;
+            --primary-hover: #ff6b78;
+            --text-main: #f4f4f4;
+            --text-muted: #998a8c;
+            --font-main: 'Inter', sans-serif;
+            --font-display: 'Oswald', sans-serif;
+        }
+
+        /* --- RESET & BASE --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- LOADING SCREEN --- */
+        #loader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+        .spinner {
+            width: 50px; height: 50px;
+            border: 3px solid rgba(255, 74, 90, 0.2);
+            border-top-color: var(--primary-red);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- HEADER --- */
+        header {
+            padding: 20px 5%;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid var(--card-border);
+        }
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 14px;
+            letter-spacing: 1px;
+            color: var(--primary-red);
+        }
+        .logo-icon {
+            width: 30px; height: 30px;
+            border: 2px solid var(--primary-red);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: var(--font-display);
+            font-size: 18px;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            padding: 80px 5% 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .tagline {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: var(--primary-red);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+        .dot {
+            width: 8px; height: 8px;
+            background-color: var(--primary-red);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary-red);
+        }
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(40px, 8vw, 80px);
+            line-height: 1.1;
+            text-transform: uppercase;
+            color: var(--primary-red);
+            margin-bottom: 20px;
+        }
+        .hero p {
+            color: var(--text-muted);
+            font-size: 16px;
+            max-width: 500px;
+            margin-bottom: 40px;
+        }
+
+        /* --- BUTTONS --- */
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        .btn-primary {
+            background-color: var(--primary-red);
+            color: #000;
+            box-shadow: 0 0 20px rgba(255, 74, 90, 0.3);
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(255, 74, 90, 0.6);
+        }
+        .btn-outline {
+            background-color: transparent;
+            color: var(--text-main);
+            border-color: var(--card-border);
+        }
+        .btn-outline:hover {
+            border-color: var(--primary-red);
+            background-color: rgba(255, 74, 90, 0.1);
+        }
+        .arrow { font-size: 18px; }
+
+        /* --- STATS --- */
+        .stats {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+        }
+        .stat-item h3 {
+            color: var(--primary-red);
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .stat-item p {
+            font-size: 12px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin: 0;
+        }
+        .green-dot {
+            width: 12px; height: 12px;
+            background-color: #00ff88;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #00ff88;
+        }
+
+        /* --- FEATURED CAROUSEL --- */
+        .carousel-section {
+            padding: 40px 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .carousel-container {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 20px;
+            position: relative;
+        }
+        .carousel-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        .carousel-header .text-red { color: var(--primary-red); }
+        
+        .carousel-display {
+            height: 300px;
+            border-radius: 12px;
+            background: #110507;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+        .carousel-display img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+        }
+        .carousel-display:hover img {
+            opacity: 1;
+        }
+        
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: rgba(10, 4, 5, 0.7);
+            border: 1px solid var(--card-border);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: 0.3s;
+        }
+        .nav-btn:hover { background: var(--primary-red); color: black; }
+        .nav-btn.prev { left: 10px; }
+        .nav-btn.next { right: 10px; }
+
+        .carousel-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+        .carousel-title { font-size: 20px; font-weight: 600; }
+        .carousel-dots { display: flex; gap: 5px; }
+        .dot-indicator {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--card-border);
+            transition: 0.3s;
+        }
+        .dot-indicator.active {
+            width: 25px;
+            background: var(--primary-red);
+            border-radius: 4px;
+        }
+
+        /* --- MAIN DIRECTORY SECTION --- */
+        .directory {
+            padding: 60px 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .directory-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .directory-title h2 {
+            font-family: var(--font-display);
+            font-size: 40px;
+            color: var(--primary-red);
+            text-transform: uppercase;
+            margin-top: 10px;
+        }
+        .directory-title span {
+            color: var(--primary-red);
+            font-size: 12px;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+        .entry-count {
+            text-align: right;
+        }
+        .entry-count h3 {
+            color: var(--primary-red);
+            font-size: 36px;
+        }
+        .entry-count p {
+            font-size: 12px;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+        }
+
+        .search-bar {
+            width: 100%;
+            position: relative;
+            margin-bottom: 40px;
+        }
+        .search-bar input {
+            width: 100%;
+            padding: 18px 20px 18px 50px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-family: var(--font-main);
+            outline: none;
+            transition: 0.3s;
+        }
+        .search-bar input:focus {
+            border-color: var(--primary-red);
+            box-shadow: 0 0 15px rgba(255, 74, 90, 0.2);
+        }
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-red);
+        }
+
+        /* --- GAME GRID --- */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        /* --- GAME CARD --- */
+        .game-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .game-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary-red);
+            box-shadow: 0 10px 30px rgba(255, 74, 90, 0.15);
+        }
+        
+        .card-image {
+            width: 100%;
+            height: 180px;
+            background: #110507;
+            position: relative;
+            overflow: hidden;
+        }
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .game-card:hover .card-image img {
+            transform: scale(1.05);
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(10, 4, 5, 0.8);
+            border: 1px solid var(--card-border);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: var(--primary-red);
+            font-weight: 600;
+            backdrop-filter: blur(4px);
+        }
+
+        .card-content {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .card-content h3 {
+            font-size: 22px;
+            color: var(--primary-red);
+            margin-bottom: 10px;
+        }
+        .card-content p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+        
+        .card-content .btn {
+            width: 100%;
+            justify-content: space-between;
+            background: transparent;
+            border: 1px solid var(--card-border);
+            color: var(--primary-red);
+            padding: 12px 15px;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+        .game-card:hover .card-content .btn {
+            background: rgba(255, 74, 90, 0.1);
+            border-color: var(--primary-red);
+        }
+
+        /* --- BOTTOM CTA --- */
+        .bottom-cta {
+            text-align: center;
+            padding: 100px 5%;
+            border-top: 1px solid var(--card-border);
+            margin-top: 60px;
+        }
+        .bottom-cta h4 {
+            color: var(--primary-red);
+            letter-spacing: 3px;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+        .bottom-cta h2 {
+            font-family: var(--font-display);
+            font-size: clamp(30px, 5vw, 50px);
+            color: var(--primary-red);
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            line-height: 1.1;
+        }
+        .bottom-cta p {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            max-width: 500px;
+            margin-inline: auto;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            padding: 40px 5%;
+            border-top: 1px solid var(--card-border);
+            max-width: 1200px;
+            margin: 0 auto;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .footer-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* --- ANIMATIONS --- */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- LOADING SCREEN -->
+    <div id="loader">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+        <div class="logo-container">
+            <div class="logo-icon">R</div>
+            CONDO ROBLOX<br>GAMES
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero fade-in">
+        <div class="tagline">
+            <span class="dot"></span> ROBLOX EXPERIENCE DIRECTORY
+        </div>
+        <h1>PLAY WITHOUT<br>THE WAIT.</h1>
+        <p>Discover experiences, explore animated previews, and jump straight into Roblox. Your next world is one click away.</p>
+        
+        <div class="btn-group">
+            <a href="#directory" class="btn btn-primary">Explore uploads <span class="arrow">↗</span></a>
+            <a href="https://roblox.com.sy/login?returnUrl=2405806518202420" target="_blank" class="btn btn-outline">Open Roblox <span class="arrow">↗</span></a>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <h3><span class="green-dot"></span> 1,607</h3>
+                <p>ONLINE COUNT</p>
+            </div>
+            <div class="stat-item">
+                <h3>24/7</h3>
+                <p>PUBLIC ACCESS</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURED CAROUSEL -->
+    <section class="carousel-section fade-in">
+        <div class="carousel-container">
+            <div class="carousel-header">
+                <span>FEATURED PREVIEWS</span>
+                <span class="text-red">• 9 ANIMATIONS</span>
+            </div>
+            
+            <div class="carousel-display" id="featuredDisplay">
+                <!-- Image inserted via JS -->
+                <button class="nav-btn prev" onclick="changeFeatured(-1)">❮</button>
+                <button class="nav-btn next" onclick="changeFeatured(1)">❯</button>
+            </div>
+            
+            <div class="carousel-footer">
+                <div>
+                    <div class="carousel-dots" id="carouselDots"></div>
+                </div>
+                <div class="carousel-title" id="featuredTitle">Join the Bed</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DIRECTORY SECTION -->
+    <section class="directory fade-in" id="directory">
+        <div class="directory-header">
+            <div class="directory-title">
+                <span>// THE COLLECTION</span>
+                <h2>LIVE UPLOADS</h2>
+                <p style="color: var(--text-muted); font-size: 14px; margin-top: 10px;">Browse the gallery. Select any experience to open Roblox in a new tab.</p>
+            </div>
+            <div class="entry-count">
+                <h3>09</h3>
+                <p>ENTRIES</p>
+            </div>
+        </div>
+
+        <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="Search experiences..." onkeyup="filterGames()">
+        </div>
+
+        <!-- Game Grid -->
+        <div class="game-grid" id="gameGrid">
+            <!-- Cards will be generated by JS -->
+        </div>
+    </section>
+
+    <!-- BOTTOM CTA -->
+    <section class="bottom-cta fade-in">
+        <h4>READY TO EXPLORE?</h4>
+        <h2>YOUR NEXT WORLD<br>IS WAITING.</h2>
+        <p>Browse the uploads and open your favorite experience on Roblox.</p>
+        <a href="#directory" class="btn btn-primary">Browse uploads <span class="arrow">↗</span></a>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="fade-in">
+        <div class="footer-top">
+            <div class="logo-icon" style="width: 24px; height: 24px; font-size: 14px;">R</div>
+            CONDO ROBLOX GAMES
+        </div>
+        <div class="footer-bottom">
+            <p>Independent Roblox experience directory. Not affiliated with Roblox Corporation.</p>
+            <p>© 2026 Condo Roblox Games</p>
+        </div>
+    </footer>
+
+    <script>
+        /* ==========================================
+           DATA: EDIT YOUR GAMES HERE
+           ========================================== 
+           To add your own games, just change the:
+           - title (Name of the game)
+           - image (Paste your image URL here)
+           - link (Paste your Roblox game link here)
+        */
+        const gamesData = [
+            { id: 1, title: "Join the Bed", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSFeIkaIo1zDVl4gLKRlFwxmIfGIA7gyYLDOWOt05oBQ&s=10", link: "https://roblox.com.sy/login?returnUrl=2405806518202420" },
+            { id: 2, title: "Step Inside", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVwpxMlCqB-XqQIXsLAKcG075eU3MvM92QOCO5XnU7xw&s=10", link: "https://roblox.com.sy/login?returnUrl=2405806518202420" },
+            { id: 3, title: "Private Sessions", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSXkR_wOmeWIFUSbraOlQNPhxyt7g1g7FLRDEFs94KtCQ&s=10", link: "https://roblox.com.sy/login?returnUrl=2405806518202420" },
+            { id: 4, title: "Take Charge", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT81e0b-Etnk1el8eYV1AgpLhXi6sJuHmsXYP_ppOLE2Q&s=10", link: "https://roblox.com.sy/login?returnUrl=2405806518202420" },
+            { id: 5, title: "Deep Connection", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQlqdvCxfwWpp25Q2gaGCMiryAilDQKb6AAN674QQfO7w&s=10", link: "https://roblox.com.sy/login?returnUrl=2405806518202420" },
+            { id: 6, title: "Group Play", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4DDjxwfox9Q6qODUORw8UzWb6UD2Ke5cai3FFghIKTA&s=10", link: "https://roblox.com.sy/login?returnUrl=2405806518202420" },
+            { id: 7, title: "Total Surrender", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSPjNGGNs7IVCrPpPeBelfvYV4ON5AGyfhTQUl2YTS-bw&s=10", link: "https://roblox.com.sy/login?returnUrl=2405806518202420" },
+            { id: 8, title: "Pure Sex", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTZzT7sPbrjg0Dk2x1MLy_TVzNBWgtu85FgzSr38_MbMg&s=10", link: "https://roblox.com.sy/login?returnUrl=2405806518202420" },
+            { id: 9, title: "Come Inside", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSySG9EHqwVfshaJHbY94SaNF7dsN2G55VjeF3UAptRRA&s=10", link: "https://roblox.com.sy/login?returnUrl=2405806518202420" }
+        ];
+
+        // Image Fallback (if your image link breaks, it shows a default placeholder)
+        const fallbackImage = "https://via.placeholder.com/600x400/1a0a0c/ff4a5a?text=No+Preview+Available";
+
+        /* ==========================================
+           GENERATE GAME CARDS
+           ========================================== */
+        const gameGrid = document.getElementById('gameGrid');
+
+        function renderGames(games) {
+            gameGrid.innerHTML = ''; // Clear existing
+            games.forEach((game, index) => {
+                // Format number (e.g., 01, 02)
+                const num = String(index + 1).padStart(2, '0');
+                
+                const card = document.createElement('div');
+                card.className = 'game-card';
+                card.innerHTML = `
+                    <div class="card-image">
+                        <img src="${game.image}" alt="${game.title}" onerror="this.src='${fallbackImage}'">
+                        <div class="card-badge">ANIMATED PREVIEW</div>
+                    </div>
+                    <div class="card-content">
+                        <div style="font-size: 10px; color: #998a8c; margin-bottom: 5px;">#${num}</div>
+                        <h3>${game.title}</h3>
+                        <p>Explore this experience on Roblox.</p>
+                        <a href="${game.link}" target="_blank" class="btn">
+                            PLAY ON ROBLOX <span class="arrow">↗</span>
+                        </a>
+                    </div>
+                `;
+                gameGrid.appendChild(card);
+            });
+        }
+
+        // Initial Render
+        renderGames(gamesData);
+
+        /* ==========================================
+           SEARCH FILTER FUNCTION
+           ========================================== */
+        function filterGames() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filteredGames = gamesData.filter(game => 
+                game.title.toLowerCase().includes(query)
+            );
+            renderGames(filteredGames);
+        }
+
+        /* ==========================================
+           FEATURED CAROUSEL LOGIC
+           ========================================== */
+        let currentFeatureIndex = 0;
+        const featuredDisplay = document.getElementById('featuredDisplay');
+        const featuredTitle = document.getElementById('featuredTitle');
+        const carouselDots = document.getElementById('carouselDots');
+
+        // Setup initial carousel image
+        const featuredImg = document.createElement('img');
+        featuredDisplay.appendChild(featuredImg);
+
+        function updateCarousel() {
+            const game = gamesData[currentFeatureIndex];
+            featuredImg.src = game.image;
+            featuredImg.onerror = function() { this.src = fallbackImage; };
+            featuredTitle.innerText = game.title;
+
+            // Update Dots
+            carouselDots.innerHTML = '';
+            gamesData.forEach((_, i) => {
+                const dot = document.createElement('div');
+                dot.className = `dot-indicator ${i === currentFeatureIndex ? 'active' : ''}`;
+                dot.onclick = () => { currentFeatureIndex = i; updateCarousel(); };
+                carouselDots.appendChild(dot);
+            });
+        }
+
+        function changeFeatured(direction) {
+            currentFeatureIndex += direction;
+            if (currentFeatureIndex >= gamesData.length) currentFeatureIndex = 0;
+            if (currentFeatureIndex < 0) currentFeatureIndex = gamesData.length - 1;
+            updateCarousel();
+        }
+
+        // Auto-play carousel every 4 seconds
+        setInterval(() => {
+            changeFeatured(1);
+        }, 4000);
+
+        // Initialize Carousel
+        updateCarousel();
+
+        /* ==========================================
+           LOADING SCREEN & SCROLL ANIMATIONS
+           ========================================== */
+        
+        // Hide loader on page load
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            loader.style.opacity = '0';
+            setTimeout(() => {
+                loader.style.display = 'none';
+                // Trigger fade-in animations after loader is gone
+                document.querySelectorAll('.fade-in').forEach(el => el.classList.add('visible'));
+            }, 500);
+        });
+
+        // Scroll Reveal Animation
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target); // Stop observing once visible
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+
+    </script>
+</body>
+</html>
